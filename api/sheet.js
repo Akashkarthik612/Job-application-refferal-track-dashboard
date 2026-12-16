@@ -9,13 +9,29 @@ const TABS = ['Applications', 'Networking', 'Daily Log', 'Goals'];
 // or with its line breaks turned into spaces. Rebuilds a clean PEM block.
 function normalizeKey(raw) {
   let k = String(raw || '').trim();
+  // The whole JSON file pasted into the key field: take its private_key.
+  if (k.startsWith('{')) { try { k = String(JSON.parse(k).private_key || ''); } catch (e) { /* fall through */ } }
   if ((k.startsWith('"') && k.endsWith('"')) || (k.startsWith("'") && k.endsWith("'"))) k = k.slice(1, -1);
   k = k.replace(/\\n/g, '\n').replace(/\r/g, '');
   const m = k.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
-  if (!m) return null;
-  const body = m[2].replace(/[^A-Za-z0-9+/=]/g, '');
-  if (!body) return null;
-  return `-----BEGIN ${m[1]}-----\n${body.match(/.{1,64}/g).join('\n')}\n-----END ${m[1]}-----\n`;
+  let type = 'PRIVATE KEY', body;
+  if (m) { type = m[1]; body = m[2]; }
+  else body = k.replace(/-----[A-Z ]*-----/g, ''); // only the middle part, or a broken header
+  body = body.replace(/[^A-Za-z0-9+/=]/g, '');
+  if (body.length < 800) return null; // a real key body is about 1,600 characters
+  return `-----BEGIN ${type}-----\n${body.match(/.{1,64}/g).join('\n')}\n-----END ${type}-----\n`;
+}
+
+// Safe summary for the logs: shape only, never any part of the key.
+function describe(raw) {
+  const k = String(raw || '').trim();
+  const kind = !k ? 'empty'
+    : k.startsWith('{') ? 'looks like JSON'
+    : /^[0-9a-f]{40}$/i.test(k) ? 'looks like private_key_id (40 hex characters), not the key'
+    : /^\d{15,25}$/.test(k) ? 'looks like client_id (digits), not the key'
+    : /@/.test(k) && k.length < 200 ? 'looks like an email address, not the key'
+    : 'text';
+  return `length ${k.length}, ${kind}, BEGIN line: ${/-----BEGIN/.test(k) ? 'yes' : 'no'}, END line: ${/-----END/.test(k) ? 'yes' : 'no'}, literal \\n: ${/\\n/.test(k) ? 'yes' : 'no'}, line breaks: ${/\n/.test(k) ? 'yes' : 'no'}`;
 }
 
 // Either the whole downloaded JSON in GOOGLE_SERVICE_ACCOUNT_JSON, or the two fields separately.
@@ -42,7 +58,11 @@ module.exports = async (req, res) => {
   if (cred.error) return res.status(500).json({ error: cred.error });
   if (!SHEET_ID) return res.status(500).json({ error: 'SHEET_ID is not set.' });
   if (!cred.email) return res.status(500).json({ error: 'The service account email is missing (GOOGLE_CLIENT_EMAIL).' });
-  if (!cred.key) return res.status(500).json({ error: 'The private key could not be read. It must include the lines -----BEGIN PRIVATE KEY----- and -----END PRIVATE KEY-----.' });
+  if (!cred.key) {
+    const what = describe(process.env.GOOGLE_SERVICE_ACCOUNT_JSON ? (function () { try { return JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON).private_key; } catch (e) { return ''; } })() : process.env.GOOGLE_PRIVATE_KEY);
+    console.error('private key unreadable:', what);
+    return res.status(500).json({ error: 'The private key could not be read (' + what + '). Easiest fix: put the whole downloaded JSON file into GOOGLE_SERVICE_ACCOUNT_JSON.' });
+  }
 
   try {
     const client = new JWT({ email: cred.email, key: cred.key, scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });
