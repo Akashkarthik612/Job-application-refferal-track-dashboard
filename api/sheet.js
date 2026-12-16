@@ -83,6 +83,7 @@ module.exports = async (req, res) => {
   } catch (e) {
     let msg = (e.response && e.response.data && e.response.data.error && e.response.data.error.message) || e.message;
     if (/DECODER|PEM|asn1|private key/i.test(msg)) msg = 'The private key could not be read. Paste the whole downloaded JSON file into GOOGLE_SERVICE_ACCOUNT_JSON instead.';
+    else if (/invalid_grant|account not found/i.test(msg)) msg = 'Google does not recognise ' + cred.email + ' together with this key. The email and the key must come from the same downloaded JSON file (its client_email and private_key). Easiest fix: put the whole file into GOOGLE_SERVICE_ACCOUNT_JSON.';
     else if (/permission|403/i.test(msg)) msg = 'Google refused access. Share the sheet with ' + cred.email + ' as Viewer.';
     console.error('sheet read failed:', msg);
     res.status(502).json({ error: msg });
