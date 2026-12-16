@@ -121,7 +121,7 @@
 
   function render() {
     if (!state.tabs) {
-      if (state.error) app.innerHTML = '<div class="card"><h2>Could not read the sheet</h2><p class="sub">' + esc(state.error) + '</p><p class="sub">Check SHEET_ID, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY in Vercel, and that the sheet is shared with the service account email.</p></div>';
+      if (state.error) app.innerHTML = '<div class="card"><h2>Could not read the sheet</h2><p class="sub">' + esc(state.error) + '</p><p class="sub">Check the Google settings on your host (Render or Vercel), and that the sheet is shared with the service account email as Viewer.</p></div>';
       return;
     }
     var m = JobMetrics.compute(state.tabs, state.range, new Date());

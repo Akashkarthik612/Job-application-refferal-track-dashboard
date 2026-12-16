@@ -51,7 +51,9 @@ A Node web service: build command `npm install`, start command `npm start`, heal
    |---|---|
    | `SHEET_ID` | `1Mz1E2bJiGSeb0FrDaIiCazrUHjVOAR4cVDDPGx36rig` |
    | `GOOGLE_CLIENT_EMAIL` | `client_email` from the JSON key |
-   | `GOOGLE_PRIVATE_KEY` | `private_key` from the JSON key, pasted as is |
+   | `GOOGLE_PRIVATE_KEY` | `private_key` from the JSON key (quotes and `\n` are fine) |
+
+   Or, instead of those two, set `GOOGLE_SERVICE_ACCOUNT_JSON` to the whole downloaded JSON file, from `{` to `}`.
    | `DASHBOARD_KEY` | any passphrase; the page asks for it once per browser |
 4. Deploy. Open the URL, type your passphrase, done.
 
