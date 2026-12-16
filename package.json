@@ -1,0 +1,15 @@
+{
+  "name": "job-search-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Live dashboard over the Job Search tracker Google Sheet",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "google-auth-library": "^9.15.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

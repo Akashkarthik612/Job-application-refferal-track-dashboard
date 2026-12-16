@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Job search dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F5F6F8;font-family:Inter,system-ui,sans-serif;color:#101828}
+  a{color:#1D4ED8}a:hover{color:#1E3A8A}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 24px 56px;display:flex;flex-direction:column;gap:24px}
+  .num{font-variant-numeric:tabular-nums}
+  .card{background:#fff;border:1px solid #E4E7EC;border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+  h1{margin:0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.02em}
+  h2{margin:0;font-size:17px;font-weight:600}
+  .sub{margin:0;font-size:13px;line-height:19px;color:#475467}
+  .muted{color:#475467}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+  .seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#fff;border:1px solid #E4E7EC;border-radius:10px}
+  .seg button{min-height:40px;padding:0 14px;border:none;border-radius:7px;background:transparent;color:#344054;font:500 14px Inter,sans-serif;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#101828;color:#fff;font-weight:600}
+  .status{display:flex;align-items:center;gap:8px;font-size:13px;color:#475467}
+  .dot{width:8px;height:8px;border-radius:99px;background:#12B76A}
+  .dot.err{background:#D92D20}
+  .iconbtn{min-height:36px;padding:0 12px;border:1px solid #D0D5DD;border-radius:8px;background:#fff;color:#344054;font:500 13px Inter,sans-serif;cursor:pointer}
+  .insights{background:#EEF4FF;border:1px solid #D1E0FF;border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+  .insights ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:22px;color:#1D2939}
+  .hints{background:#FFFAEB;border:1px solid #FEDF89;border-radius:14px;padding:14px 20px;font-size:14px;line-height:20px;color:#7A2E0E}
+  .hints summary{cursor:pointer;font-weight:600;min-height:28px}
+  .hints ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+  .kpi .label{margin:0;font-size:14px;font-weight:500;color:#475467}
+  .kpi .value{margin:0;font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.02em}
+  .row{display:flex;flex-wrap:wrap;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+  .bar{height:10px;background:#F2F4F7;border-radius:99px;overflow:hidden}
+  .bar>div{height:100%;border-radius:99px}
+  .brow{display:flex;flex-direction:column;gap:6px}
+  .brow .top{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+  .brow .top .r{color:#344054;white-space:nowrap}
+  .chart{display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid #E4E7EC}
+  .chart button{flex:1 1 0;min-width:0;height:200px;padding:0 1px;border:none;border-radius:6px 6px 0 0;background:transparent;display:flex;align-items:flex-end;justify-content:center;gap:2px;cursor:pointer}
+  .chart button.sel{background:#EEF4FF}
+  .chart button.out{opacity:.45}
+  .chart span{width:42%;max-width:16px;border-radius:3px 3px 0 0}
+  .xl{display:flex;gap:2px;margin-top:-8px}
+  .xl span{flex:1 1 0;min-width:0;text-align:center;font-size:11px;color:#667085;white-space:nowrap;overflow:visible}
+  .detail{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;padding:14px 16px;background:#F9FAFB;border-radius:10px;font-size:14px;color:#344054}
+  .legend{display:flex;gap:16px;font-size:13px;color:#475467}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .wk{display:flex;gap:8px}
+  .wk div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#475467}
+  .wk b{width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+  .met{background:#12B76A}.missed{border:2px solid #98A2B3}.upcoming{border:2px dashed #D0D5DD}.today{border:2px solid #2563EB}
+  .funnel{display:flex;align-items:center;gap:16px;font-size:14px}
+  .funnel .l{width:110px;flex:none;font-weight:500}
+  .funnel .b{flex:1;min-width:0;height:26px;background:#F2F4F7;border-radius:6px;overflow:hidden}
+  .funnel .b div{height:26px;background:#2563EB;border-radius:6px}
+  .funnel .v{width:120px;flex:none;text-align:right;color:#344054}
+  .t{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:14px;text-align:left}
+  .t th,.t td{padding:11px 8px;border-bottom:1px solid #EAECF0;vertical-align:top}
+  .t thead th{font-size:12px;font-weight:600;color:#475467}
+  .t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+  .chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+  .chip.over{background:#FEF3F2;color:#B42318}.chip.due{background:#EFF8FF;color:#175CD3}
+  .big{margin:0;font-size:32px;line-height:40px;font-weight:700}
+  .lock{max-width:420px;margin:15vh auto;background:#fff;border:1px solid #E4E7EC;border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px}
+  .lock input{min-height:44px;padding:0 12px;border:1px solid #D0D5DD;border-radius:8px;font:15px Inter,sans-serif}
+  .lock button{min-height:44px;border:none;border-radius:8px;background:#101828;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+  @media (max-width:640px){h1{font-size:26px;line-height:32px}.wrap{padding:20px 14px 40px}.funnel .l{width:84px}.funnel .v{width:84px}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><p class="muted">Loading your sheet…</p></div>
+<script src="metrics.js"></script>
+<script>
+(function () {
+  var REFRESH_MS = 30000;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var state = { range: store.get('range') || '7d', tabs: null, fetchedAt: null, error: null, sel: null };
+  var app = document.getElementById('app');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function load() {
+    var key = store.get('dashKey') || '';
+    return fetch('/api/sheet', { headers: { 'x-dashboard-key': key }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { showLock(); throw null; }
+        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || ('HTTP ' + r.status)); });
+        return r.json();
+      })
+      .then(function (j) { state.tabs = j.tabs; state.fetchedAt = Date.now(); state.error = null; render(); })
+      .catch(function (e) { if (e) { state.error = e.message; render(); } });
+  }
+
+  function showLock() {
+    app.innerHTML = '<form class="lock" id="lock"><h2>Job search dashboard</h2><label for="k" class="sub">Access key (the DASHBOARD_KEY you set in Vercel)</label>' +
+      '<input id="k" type="password" autocomplete="current-password" required><button type="submit">Open dashboard</button></form>';
+    document.getElementById('lock').onsubmit = function (e) { e.preventDefault(); store.set('dashKey', document.getElementById('k').value); app.innerHTML = '<p class="muted">Loading your sheet…</p>'; load(); };
+  }
+
+  function ago() {
+    if (!state.fetchedAt) return '';
+    var s = Math.round((Date.now() - state.fetchedAt) / 1000);
+    return s < 5 ? 'just now' : s < 60 ? s + ' s ago' : Math.round(s / 60) + ' min ago';
+  }
+
+  function brows(rows, color, rateKey, rateWord) {
+    return rows.map(function (r) {
+      return '<div class="brow"><div class="top"><span style="font-weight:500">' + esc(r.name) + '</span><span class="r num">' + r.apps + ' (' + r.share + '%) · <b style="color:#101828">' + r[rateKey] + '%</b> ' + rateWord + '</span></div>' +
+        '<div class="bar"><div style="width:' + r.w + '%;background:' + color + '"></div></div></div>';
+    }).join('');
+  }
+
+  function render() {
+    if (!state.tabs) {
+      if (state.error) app.innerHTML = '<div class="card"><h2>Could not read the sheet</h2><p class="sub">' + esc(state.error) + '</p><p class="sub">Check SHEET_ID, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY in Vercel, and that the sheet is shared with the service account email.</p></div>';
+      return;
+    }
+    var m = JobMetrics.compute(state.tabs, state.range, new Date());
+    var k = m.kpis;
+    var b = m.buckets;
+    if (state.sel == null || state.sel >= b.length) state.sel = b.length - 1;
+    var max = Math.max.apply(null, b.map(function (x) { return Math.max(x.apps, x.refAsk); }).concat([1]));
+    var every = Math.ceil(b.length / 12);
+    var sd = b[state.sel];
+
+    var h = '';
+    h += '<header><div style="display:flex;flex-direction:column;gap:6px">' +
+      '<div class="status"><span class="dot' + (state.error ? ' err' : '') + '"></span><span id="ago">' + (state.error ? 'Last refresh failed · ' + esc(state.error) : 'Live from Google Sheets · updated ' + ago()) + '</span>' +
+      '<button class="iconbtn" id="refresh" type="button">Refresh</button></div>' +
+      '<h1>Job search dashboard</h1><p class="sub">' + esc(m.rangeLabel) + (m.range === 'today' ? ' · ' + esc(m.today) : ' · ' + esc(m.start) + ' – ' + esc(m.today)) + '</p></div>' +
+      '<div class="seg" role="group" aria-label="Time period">' + Object.keys(m.ranges).map(function (key) {
+        return '<button type="button" data-range="' + key + '" aria-pressed="' + (key === m.range) + '">' + m.ranges[key].label + '</button>';
+      }).join('') + '</div></header>';
+
+    if (m.hints.length) h += '<details class="hints"><summary>' + m.hints.length + ' columns to add for the full picture</summary><ul>' + m.hints.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+
+    h += '<section class="insights" aria-label="What the data says"><h2 style="font-size:15px;color:#1D2939">What the data says · ' + esc(m.rangeLabel.toLowerCase()) + '</h2><ul>' +
+      m.insights.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+
+    var kp = [
+      ['Applications sent', k.apps, k.perWeekday + ' per weekday' + (m.undated ? ' · ' + m.undated + ' rows have no date' : '')],
+      ['Connection requests', k.conns, m.range === 'today' ? 'Today' : 'In this period'],
+      ['Referral requests', k.refAsk, k.refYes + ' said yes · ' + k.refRate + '% success'],
+      ['Got an answer', k.responded, k.responseRate + '% of applications · ' + k.positive + ' reached screening+'],
+      ['Application → interview', k.interviewRate + '%', k.interviews + ' interview' + (k.interviews === 1 ? '' : 's') + ' from ' + k.apps + ' applications']
+    ];
+    if (m.views) kp.push(['LinkedIn profile views', m.views.total, m.views.avg + ' per day logged']);
+    h += '<section class="kpis" aria-label="Totals">' + kp.map(function (x) {
+      return '<div class="card kpi" style="gap:6px;padding:20px"><p class="label">' + x[0] + '</p><p class="value num">' + x[1] + '</p><p class="sub">' + esc(x[2]) + '</p></div>';
+    }).join('') + '</section>';
+
+    var s = m.sure;
+    var openTag = s.openSure + s.openJust;
+    h += '<section class="card" aria-label="Sure shot vs just applied"><div><h2>Sure shot vs just applied</h2><p class="sub">Sure shot = you meet all three minimums: experience level, tech stack and the listed requirements.</p></div>' +
+      '<div class="row" style="gap:24px 40px">' +
+      '<div style="flex:1 1 340px;display:flex;flex-direction:column;gap:14px"><p style="margin:0;font-size:14px;font-weight:600;color:#344054">Open in your pipeline right now</p>' +
+      '<div style="display:flex;gap:32px;flex-wrap:wrap"><div><p class="big num" style="color:#027A48">' + s.openSure + '</p><p class="sub">Sure shots</p></div><div><p class="big num">' + s.openJust + '</p><p class="sub">Just applied</p></div><div><p class="big num" style="color:#667085">' + s.openUntagged + '</p><p class="sub">Not tagged yet</p></div></div>' +
+      '<div class="bar" style="height:12px;background:#E4E7EC"><div style="width:' + (openTag ? Math.round(s.openSure / openTag * 100) : 0) + '%;background:#12B76A"></div></div>' +
+      '<p class="sub">' + m.openPipeline + ' applications still open (Applied, Screening, Interview or Final round)</p></div>' +
+      '<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:14px"><p style="margin:0;font-size:14px;font-weight:600;color:#344054">Which ones reach screening · ' + esc(m.rangeLabel.toLowerCase()) + '</p>' +
+      (s.tagged ? brows([{ name: 'Sure shot', apps: s.sureApps, share: Math.round(s.sureApps / (s.tagged || 1) * 100), w: Math.round(s.sureApps / Math.max(s.sureApps, s.justApps, 1) * 100), r: s.surePositive },
+        { name: 'Just applied', apps: s.justApps, share: Math.round(s.justApps / (s.tagged || 1) * 100), w: Math.round(s.justApps / Math.max(s.sureApps, s.justApps, 1) * 100), r: s.justPositive }], '#12B76A', 'r', '→ screening+')
+        : '<p class="sub">No tagged applications in this period. Fill the three “match” columns as you apply.</p>') + '</div>' +
+      '<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:12px"><p style="margin:0;font-size:14px;font-weight:600;color:#344054">Why a “just applied” missed</p>' +
+      s.misses.map(function (x) { return '<div style="display:flex;align-items:center;gap:12px;font-size:14px"><span style="flex:1">' + x.label + '</span><div class="bar" style="width:96px;height:8px"><div style="width:' + x.w + '%;background:#98A2B3"></div></div><span class="num" style="width:40px;text-align:right">' + x.w + '%</span></div>'; }).join('') +
+      '</div></div></section>';
+
+    h += '<div class="row"><section class="card" style="flex:999 1 640px" aria-label="Activity over time"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">' +
+      '<h2>' + (m.weekly ? 'Every week' : 'Every day') + ': applications and referral asks</h2><div class="legend"><span><i style="background:#2563EB"></i>Applications</span><span><i style="background:#F59E0B"></i>Referral asks</span></div></div>' +
+      '<div class="chart">' + b.map(function (x, i) {
+        return '<button type="button" data-sel="' + i + '" class="' + (i === state.sel ? 'sel' : '') + (x.inRange ? '' : ' out') + '" aria-label="' + esc(x.label + ': ' + x.apps + ' applications, ' + x.refAsk + ' referral asks') + '">' +
+          '<span style="height:' + Math.round(x.apps / max * 180) + 'px;background:#2563EB"></span><span style="height:' + Math.round(x.refAsk / max * 180) + 'px;background:#F59E0B"></span></button>';
+      }).join('') + '</div>' +
+      '<div class="xl" aria-hidden="true">' + b.map(function (x, i) { return '<span>' + ((b.length - 1 - i) % every === 0 ? esc(x.short) : '') + '</span>'; }).join('') + '</div>' +
+      '<div class="detail"><b style="color:#101828">' + esc(sd.label) + '</b><span class="num">' + sd.apps + ' applications</span><span class="num">' + sd.conns + ' connection requests</span><span class="num">' + sd.refAsk + ' referral asks · ' + sd.refYes + ' said yes</span>' +
+      (sd.views ? '<span class="num">' + sd.views + ' profile views</span>' : '') + '</div>' +
+      (m.range === 'today' || m.range === '7d' ? '<p class="sub">Faded bars sit outside the selected period and are shown for context.</p>' : '') + '</section>';
+
+    h += '<section class="card" style="flex:1 1 320px" aria-label="Today\'s goals"><div><h2>Today\'s goals</h2><p class="sub">Effort you control · ' + esc(m.today) + '</p></div>' +
+      m.goals.map(function (g) { return '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:500">' + g.label + '</span><span class="num muted">' + g.done + ' / ' + g.target + '</span></div><div class="bar" style="height:8px"><div style="width:' + g.w + '%;background:#12B76A"></div></div></div>'; }).join('') +
+      '<div style="border-top:1px solid #EAECF0;padding-top:16px;display:flex;flex-direction:column;gap:12px"><p style="margin:0;font-size:14px"><span class="num" style="font-size:28px;font-weight:700">' + m.streak + '</span> <span class="muted">weekdays in a row at ' + m.goals[0].target + '+ applications</span></p>' +
+      '<div class="wk">' + m.week.map(function (w) { return '<div><b class="' + w.state + '" role="img" aria-label="' + esc(w.aria) + '">' + (w.state === 'met' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '') + '</b>' + w.label + '</div>'; }).join('') + '</div></div></section></div>';
+
+    function orHint(rows, html, col, vals) {
+      return rows.length === 1 && rows[0].name === 'Not set'
+        ? '<p class="sub">Add a “' + col + '” column to the Applications tab (' + vals + ') and this fills in as you log new applications.</p>' : html;
+    }
+    h += '<div class="grid3">' +
+      '<section class="card" aria-label="Company type"><div><h2>Where applications go: company type</h2><p class="sub">Applications · share that got any answer</p></div>' + brows(m.types, '#2563EB', 'responseRate', 'answered') + '</section>' +
+      '<section class="card" aria-label="Region"><div><h2>Where applications go: region</h2><p class="sub">Applications · share that got any answer</p></div>' + orHint(m.regions, brows(m.regions, '#7A5AF8', 'responseRate', 'answered'), 'Region', 'Paris / Île-de-France, Rest of France, Remote (EU), Germany, Other EU') + '</section>' +
+      '<section class="card" aria-label="Channel"><div><h2>Which channel gets answers</h2><p class="sub">Cold / Referral / Recruiter · share that reached screening</p></div>' + orHint(m.channels, brows(m.channels, '#F59E0B', 'positiveRate', '→ screening+'), 'Channel', 'Cold, Referral, Recruiter') + '</section></div>';
+
+    var fmax = Math.max(m.funnel[0].n, 1);
+    h += '<div class="row"><section class="card" style="flex:2 1 520px" aria-label="Funnel"><h2>From application to offer</h2>' +
+      m.funnel.map(function (f, i) { return '<div class="funnel"><span class="l">' + f.label + '</span><div class="b"><div style="width:' + Math.max(f.n ? 2 : 0, Math.round(f.n / fmax * 100)) + '%"></div></div><span class="v num">' + f.n + (i ? ' · ' + (m.funnel[i - 1].n ? Math.round(f.n / m.funnel[i - 1].n * 1000) / 10 : 0) + '%' : '') + '</span></div>'; }).join('') + '</section>' +
+      '<section class="card" style="flex:1 1 300px" aria-label="Replies and silence"><h2>Replies and silence</h2><div style="display:flex;gap:24px;flex-wrap:wrap">' +
+      '<div><p class="big num">' + (m.medianReply != null ? m.medianReply + ' days' : '—') + '</p><p class="sub">Typical wait for a first reply' + (m.medianReply == null ? ' (fill “Reply date”)' : '') + '</p></div>' +
+      '<div><p class="big num">' + (m.ghosted != null ? m.ghosted + '%' : '—') + '</p><p class="sub">No answer after 14 days' + (m.ghosted != null ? ' · ' + m.ghostedN + ' applications' : '') + '</p></div></div>' +
+      '<p style="margin:0;font-size:14px;line-height:21px;color:#344054">' + (m.ghosted != null ? 'Silence after two weeks is the norm for cold applications, not a verdict on you. Mark them “Closed” and put the time into referral asks.' : 'Needs applications older than 14 days in this period. Try 1 month or longer.') + '</p></section></div>';
+
+    h += '<section class="card" aria-label="Follow-ups due"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px"><h2>Follow-ups due</h2><p class="sub">' + m.followupsTotal + ' due or overdue · from “Next step date” and the Networking tab</p></div>' +
+      (m.followups.length ? '<div style="overflow-x:auto"><table class="t"><thead><tr><th scope="col" style="width:12%">Due</th><th scope="col" style="width:20%">Company</th><th scope="col" style="width:24%">Role / person</th><th scope="col" style="width:12%">Type</th><th scope="col" style="width:32%">Next step</th></tr></thead><tbody>' +
+        m.followups.map(function (f) { var d = new Date(f.due); return '<tr><td><span class="chip ' + (f.overdue ? 'over' : 'due') + '">' + (f.overdue ? 'Overdue ' : 'Today ') + (d.getUTCDate() + '/' + (d.getUTCMonth() + 1)) + '</span></td><th scope="row" style="font-weight:600">' + esc(f.who) + '</th><td>' + esc(f.what) + '</td><td>' + esc(f.type) + '</td><td>' + esc(f.next.length > 120 ? f.next.slice(0, 117) + '…' : f.next) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : '<p class="sub">Nothing due. Put a date in “Next step date” when you plan a follow-up and it shows up here on that day.</p>') + '</section>';
+
+    app.innerHTML = h;
+  }
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.range) { state.range = t.dataset.range; state.sel = null; store.set('range', state.range); render(); }
+    else if (t.dataset.sel != null) { state.sel = +t.dataset.sel; render(); var f = app.querySelector('[data-sel="' + state.sel + '"]'); if (f) f.focus(); }
+    else if (t.id === 'refresh') load();
+  });
+  app.addEventListener('mouseover', function (e) {
+    var t = e.target.closest('button[data-sel]'); if (!t || +t.dataset.sel === state.sel) return;
+    state.sel = +t.dataset.sel;
+    app.querySelectorAll('.chart button').forEach(function (bt) { bt.classList.toggle('sel', +bt.dataset.sel === state.sel); });
+    var m = JobMetrics.compute(state.tabs, state.range, new Date()), sd = m.buckets[state.sel], d = app.querySelector('.detail');
+    if (d && sd) d.innerHTML = '<b style="color:#101828">' + esc(sd.label) + '</b><span class="num">' + sd.apps + ' applications</span><span class="num">' + sd.conns + ' connection requests</span><span class="num">' + sd.refAsk + ' referral asks · ' + sd.refYes + ' said yes</span>' + (sd.views ? '<span class="num">' + sd.views + ' profile views</span>' : '');
+  });
+
+  // Live updates: re-read the sheet every 30 s while the tab is visible, and right away when you come back to it.
+  setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
+  setInterval(function () { var a = document.getElementById('ago'); if (a && !state.error) a.textContent = 'Live from Google Sheets · updated ' + ago(); }, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+  load();
+})();
+</script>
+</body>
+</html>
